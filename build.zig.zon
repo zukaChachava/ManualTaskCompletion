@@ -1,0 +1,14 @@
+.{
+    .name = .manual_task_completion,
+    .version = "0.0.16",
+    .fingerprint = 0xcfb83ce3bbe7263b,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        //"LICENSE",
+        "README.md",
+    },
+}
