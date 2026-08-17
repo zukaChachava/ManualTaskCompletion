@@ -45,17 +45,23 @@ exe.root_module.addImport(
 ## Quick Start
 
 ```zig
-const ManualTaskCompletion = @import("manual_task_completion").ManualTaskCompletion;
+const std = @import("std");
+const Io = std.Io;
 
-const Task = ManualTaskCompletion(i32);
-const task = try Task.init(io, allocator);
-defer task.deinit();
+const task_completion = @import("manual_task_completion");
 
-// Elsewhere in your program:
-try task.complete(42);
+pub fn main(init: std.process.Init) !void {
+    const task = try task_completion.ManualTaskCompletion(i32).init(init.io, init.gpa);
+    defer task.deinit();
 
-// Wherever you need the result:
-const result = try task.awaitTaskCompletion();
+    // Elsewhere in your program:
+    try task.complete(42);
+
+    // Wherever you need the result:
+    const result = try task.awaitTaskCompletion();
+
+    std.debug.print("Result: {}", .{result});
+}
 ```
 
 ## Usage Example: Multi-threaded
@@ -67,13 +73,9 @@ const std = @import("std");
 const Io = std.Io;
 const ManualTaskCompletion = @import("manual_task_completion").ManualTaskCompletion;
 
-pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
-
-    // Initialize your Io handle
-    const io: Io = .{};
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.gpa;
+    const io: Io = init.io;
 
     // Create a ManualTaskCompletion instance that resolves to an i32 value
     const Task = ManualTaskCompletion(i32);
@@ -84,11 +86,11 @@ pub fn main() !void {
         task: *Task,
         io: Io,
 
-        fn run(ctx: @This()) void {
+        fn run(ctx: @This()) !void {
             std.debug.print("Background worker starting work...\n", .{});
 
             // Simulate some intensive background work
-            std.time.sleep(100 * std.time.ns_per_ms);
+            try ctx.io.sleep(.fromMilliseconds(20), .awake);
 
             // Complete the task with a final result
             ctx.task.complete(999) catch |err| {
