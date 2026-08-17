@@ -1,6 +1,6 @@
 .{
     .name = .manual_task_completion,
-    .version = "0.0.16",
+    .version = "0.16.0",
     .fingerprint = 0xcfb83ce3bbe7263b,
     .minimum_zig_version = "0.16.0",
     .dependencies = .{},
@@ -8,7 +8,6 @@
         "build.zig",
         "build.zig.zon",
         "src",
-        //"LICENSE",
         "README.md",
     },
 }
