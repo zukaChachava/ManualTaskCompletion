@@ -35,9 +35,6 @@ pub fn ManualTaskCompletion(comptime T: type) type {
             try self.mutex.lock(self.io);
             defer self.mutex.unlock(self.io);
 
-            if(self.completed)
-                return self.taskResult.Value;
-
             while(!self.completed){
                 try self.condition.wait(self.io, &self.mutex);
             }
