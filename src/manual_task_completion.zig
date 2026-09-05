@@ -31,6 +31,10 @@ pub fn ManualTaskCompletion(comptime T: type) type {
             return item;
         }
 
+        pub fn isCompleted(self: *Self) bool {
+            return self.completed;
+        }
+
         pub fn awaitTaskCompletion(self: *Self) Io.Cancelable!T {
             try self.mutex.lock(self.io);
             defer self.mutex.unlock(self.io);
